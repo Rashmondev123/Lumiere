@@ -1,0 +1,1591 @@
+
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumière Beauty | Professional Makeup Artist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+  :root {
+    --blush: #f8c8dc;
+    --blush-deep: #f0a3c0;
+    --blush-light: #fdf0f5;
+    --nude: #f5e6d8;
+    --nude-dark: #e8cdb8;
+    --gold: #c9a96e;
+    --gold-light: #e8d5a8;
+    --white: #fffcfe;
+    --text-dark: #3a2e35;
+    --text-mid: #7a6870;
+    --text-light: #b8a8b0;
+    --shadow-soft: 0 8px 40px rgba(200,100,140,0.12);
+    --shadow-card: 0 4px 24px rgba(180,80,120,0.08);
+    --radius: 20px;
+    --radius-sm: 12px;
+  }
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Jost', sans-serif;
+    color: var(--text-dark);
+    background: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* SCROLL PROGRESS BAR */
+  #progress-bar {
+    position: fixed; top:0; left:0; height:3px;
+    background: linear-gradient(90deg, var(--blush-deep), var(--gold));
+    z-index: 9999; width: 0%; transition: width 0.1s;
+  }
+
+  /* LOADING SCREEN */
+  #loader {
+    position: fixed; inset:0;
+    background: var(--blush-light);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10000; flex-direction: column; gap: 20px;
+  }
+  .loader-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: var(--text-dark);
+    letter-spacing: 0.15em;
+    opacity: 0;
+  }
+  .loader-line {
+    width: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    animation: loaderLine 1.5s ease forwards 0.3s;
+  }
+  @keyframes loaderLine { to { width: 200px; } }
+  .loader-dots {
+    display: flex; gap: 8px;
+  }
+  .loader-dots span {
+    width:8px; height:8px; border-radius:50%;
+    background: var(--blush-deep);
+    animation: dotBounce 1.2s infinite ease-in-out;
+  }
+  .loader-dots span:nth-child(2) { animation-delay: 0.2s; background: var(--gold); }
+  .loader-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dotBounce { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+
+  /* SPARKLES */
+  .sparkle-container {
+    position: fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden;
+  }
+  .sparkle {
+    position: absolute; width: 4px; height: 4px;
+    background: var(--gold-light);
+    border-radius: 50%;
+    animation: sparkleFloat linear infinite;
+    opacity: 0;
+  }
+  @keyframes sparkleFloat {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-20px) scale(1); opacity: 0; }
+  }
+
+  /* NAVBAR */
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index: 1000;
+    padding: 22px 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all 0.4s ease;
+  }
+  nav.scrolled {
+    background: rgba(255,252,254,0.95);
+    backdrop-filter: blur(20px);
+    padding: 14px 5%;
+    box-shadow: 0 2px 30px rgba(200,100,140,0.1);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    transition: color 0.4s;
+  }
+  nav.scrolled .nav-logo { color: var(--text-dark); }
+  .nav-links {
+    display: flex; gap: 36px; list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 0.82rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.9);
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom:-4px; left:0;
+    width:0; height:1px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover::after { width: 100%; }
+  nav.scrolled .nav-links a { color: var(--text-mid); }
+  nav.scrolled .nav-links a:hover { color: var(--text-dark); }
+
+  .hamburger {
+    display: none; flex-direction: column; gap:5px; cursor:pointer; z-index:1001;
+  }
+  .hamburger span {
+    display:block; width:24px; height:1.5px;
+    background: var(--white);
+    transition: all 0.3s;
+  }
+  nav.scrolled .hamburger span { background: var(--text-dark); }
+  .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+  .hamburger.open span:nth-child(2) { opacity:0; }
+  .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+  .mobile-menu {
+    display: none;
+    position: fixed; inset:0;
+    background: var(--white);
+    flex-direction: column; align-items: center; justify-content: center;
+    gap: 40px; z-index: 999;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    color: var(--text-dark);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+  }
+
+  /* HERO */
+  #hero {
+    height: 100vh; min-height: 600px;
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-bg {
+    position: absolute; inset:0;
+    background: 
+      url('https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=1800&q=80') center/cover no-repeat;
+    transform-origin: center;
+    animation: heroBgZoom 20s ease-in-out infinite alternate;
+  }
+  @keyframes heroBgZoom { from{transform:scale(1)} to{transform:scale(1.08)} }
+  .hero-overlay {
+    position: absolute; inset:0;
+    background: linear-gradient(
+      135deg,
+      rgba(248,200,220,0.72) 0%,
+      rgba(200,100,130,0.45) 40%,
+      rgba(60,30,40,0.55) 100%
+    );
+  }
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(248,200,220,0.3) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    animation: glowPulse 4s ease-in-out infinite;
+  }
+  @keyframes glowPulse { 0%,100%{opacity:0.5;transform:translate(-50%,-50%) scale(1)} 50%{opacity:1;transform:translate(-50%,-50%) scale(1.1)} }
+  .hero-content {
+    position: relative; z-index:2;
+    text-align: center; padding: 0 20px;
+    max-width: 800px;
+  }
+  .hero-badge {
+    display: inline-block;
+    font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold-light);
+    border: 1px solid rgba(201,169,110,0.4);
+    padding: 8px 20px; border-radius: 50px;
+    margin-bottom: 28px;
+    opacity: 0;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    opacity: 0;
+    margin-bottom: 20px;
+  }
+  .hero-title em { font-style: italic; color: var(--blush); }
+  .hero-sub {
+    font-size: clamp(0.9rem, 2vw, 1.05rem);
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 0.08em;
+    font-weight: 300;
+    opacity: 0;
+    margin-bottom: 48px;
+  }
+  .hero-btns {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    opacity: 0;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blush-deep), var(--gold));
+    color: white;
+    border: none;
+    padding: 16px 36px;
+    border-radius: 50px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.3s, box-shadow 0.3s;
+    box-shadow: 0 6px 30px rgba(201,169,110,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(201,169,110,0.5); }
+  .btn-outline {
+    background: transparent;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.6);
+    padding: 16px 36px;
+    border-radius: 50px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+  }
+  .btn-outline:hover { background: rgba(255,255,255,0.15); transform: translateY(-3px); }
+  .hero-scroll {
+    position: absolute; bottom: 32px; left:50%; transform:translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: rgba(255,255,255,0.6);
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: pointer;
+    animation: scrollBounce 2s ease infinite;
+  }
+  .hero-scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.6), transparent);
+  }
+  @keyframes scrollBounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+
+  /* SECTION COMMONS */
+  section { padding: clamp(70px, 10vw, 130px) 5%; }
+  .section-tag {
+    display: inline-block;
+    font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    font-weight: 300;
+    line-height: 1.15;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+  }
+  .section-title em { font-style: italic; color: var(--blush-deep); }
+  .section-sub {
+    font-size: 0.92rem;
+    color: var(--text-mid);
+    font-weight: 300;
+    max-width: 480px;
+    line-height: 1.8;
+  }
+  .section-header { margin-bottom: clamp(40px, 6vw, 70px); }
+  .gold-line {
+    width: 60px; height: 1px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    margin: 20px 0;
+  }
+
+  /* SERVICES */
+  #services { background: var(--white); }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 28px;
+    margin-top: 60px;
+  }
+  .service-card {
+    background: var(--white);
+    border: 1px solid rgba(248,200,220,0.4);
+    border-radius: var(--radius);
+    padding: 40px 34px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s;
+    opacity: 0;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute; inset:0;
+    background: linear-gradient(135deg, rgba(248,200,220,0.08), rgba(201,169,110,0.04));
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .service-card:hover { transform: translateY(-10px); box-shadow: 0 20px 60px rgba(200,100,140,0.18); }
+  .service-card:hover::before { opacity: 1; }
+  .service-icon {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blush-light), var(--nude));
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 1.8rem;
+    transition: transform 0.4s;
+  }
+  .service-card:hover .service-icon { transform: scale(1.1) rotate(5deg); }
+  .service-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 12px;
+  }
+  .service-desc {
+    font-size: 0.87rem;
+    color: var(--text-mid);
+    line-height: 1.75;
+    margin-bottom: 20px;
+    font-weight: 300;
+  }
+  .service-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+  .btn-card {
+    display: inline-block;
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid var(--blush-deep);
+    color: var(--blush-deep);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-card::before {
+    content: '';
+    position: absolute; inset:0;
+    background: linear-gradient(135deg, var(--blush-deep), var(--gold));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .btn-card span { position: relative; z-index:1; }
+  .service-card:hover .btn-card { color: white; border-color: transparent; }
+  .service-card:hover .btn-card::before { opacity: 1; }
+
+  /* GALLERY */
+  #gallery { background: var(--blush-light); }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 50px;
+  }
+  .gallery-item {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    aspect-ratio: 4/5;
+    cursor: pointer;
+    opacity: 0;
+  }
+  .gallery-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+  .gallery-item:hover img { transform: scale(1.05); }
+  .compare-container {
+    position: relative; width:100%; height:100%;
+    overflow: hidden;
+    border-radius: var(--radius);
+  }
+  .compare-after, .compare-before {
+    position: absolute; inset:0;
+  }
+  .compare-after img, .compare-before img {
+    width:100%; height:100%; object-fit:cover;
+  }
+  .compare-before {
+    clip-path: inset(0 50% 0 0);
+    transition: clip-path 0.05s;
+  }
+  .compare-handle {
+    position: absolute; top:0; bottom:0;
+    left: 50%;
+    width: 40px;
+    transform: translateX(-50%);
+    display: flex; align-items: center; justify-content: center;
+    cursor: ew-resize; z-index:10;
+  }
+  .compare-handle-line {
+    width: 2px; height: 100%;
+    background: white;
+    position: absolute;
+  }
+  .compare-handle-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: white;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    font-size: 0.8rem;
+    color: var(--text-dark);
+    z-index:1;
+    user-select: none;
+  }
+  .gallery-overlay {
+    position: absolute; bottom:0; left:0; right:0;
+    padding: 20px;
+    background: linear-gradient(to top, rgba(50,20,30,0.75), transparent);
+    color: white;
+    transform: translateY(100%);
+    transition: transform 0.4s;
+  }
+  .gallery-item:hover .gallery-overlay { transform: translateY(0); }
+  .gallery-label {
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 4px;
+  }
+  .gallery-title-overlay {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+  }
+  .compare-labels {
+    position: absolute; top: 16px;
+    width: 100%; display: flex; justify-content: space-between;
+    padding: 0 16px; z-index: 5; pointer-events: none;
+  }
+  .compare-labels span {
+    background: rgba(255,255,255,0.85);
+    color: var(--text-dark);
+    font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 50px;
+  }
+
+  /* ABOUT */
+  #about { background: var(--white); }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(40px, 8vw, 100px);
+    align-items: center;
+  }
+  .about-img-wrap {
+    position: relative; opacity: 0;
+  }
+  .about-img {
+    width: 100%; border-radius: var(--radius);
+    aspect-ratio: 3/4; object-fit: cover;
+    box-shadow: var(--shadow-soft);
+  }
+  .about-img-accent {
+    position: absolute;
+    width: 60%; aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blush), var(--nude));
+    top: -30px; right: -30px;
+    z-index: -1;
+    opacity: 0.5;
+  }
+  .about-img-accent2 {
+    position: absolute;
+    width: 40%; aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold-light), var(--blush));
+    bottom: -20px; left: -20px;
+    z-index: -1;
+    opacity: 0.4;
+  }
+  .about-badge {
+    position: absolute;
+    bottom: 40px; right: -20px;
+    background: white;
+    border-radius: var(--radius-sm);
+    padding: 16px 22px;
+    box-shadow: var(--shadow-soft);
+    text-align: center;
+  }
+  .about-badge-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem; font-weight: 600;
+    color: var(--blush-deep);
+    line-height: 1;
+  }
+  .about-badge-text {
+    font-size: 0.7rem; letter-spacing: 0.1em;
+    color: var(--text-mid);
+    margin-top: 4px;
+  }
+  .about-text { opacity: 0; }
+  .about-stats {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 20px; margin: 32px 0;
+  }
+  .about-stat {
+    padding: 18px;
+    background: var(--blush-light);
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(248,200,220,0.3);
+  }
+  .about-stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; color: var(--gold);
+    font-weight: 600;
+  }
+  .about-stat-label {
+    font-size: 0.78rem; color: var(--text-mid);
+    letter-spacing: 0.05em;
+  }
+  .about-body {
+    font-size: 0.92rem;
+    line-height: 1.9;
+    color: var(--text-mid);
+    font-weight: 300;
+    margin: 20px 0;
+  }
+  .signature {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 2rem;
+    color: var(--blush-deep);
+    margin-top: 10px;
+  }
+
+  /* TESTIMONIALS */
+  #testimonials {
+    background: linear-gradient(135deg, #fdf0f5 0%, #fff9f0 50%, #fdf4f8 100%);
+    overflow: hidden;
+  }
+  .testimonials-track-wrap {
+    overflow: hidden; margin-top: 50px; position: relative;
+  }
+  .testimonials-track-wrap::before,
+  .testimonials-track-wrap::after {
+    content: '';
+    position: absolute; top:0; bottom:0; width:100px; z-index:2;
+    pointer-events: none;
+  }
+  .testimonials-track-wrap::before { left:0; background: linear-gradient(90deg, #fdf0f5, transparent); }
+  .testimonials-track-wrap::after { right:0; background: linear-gradient(-90deg, #fff9f0, transparent); }
+  .testimonials-track {
+    display: flex; gap: 28px;
+    width: max-content;
+    animation: slideTrack 30s linear infinite;
+  }
+  .testimonials-track:hover { animation-play-state: paused; }
+  @keyframes slideTrack { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  .testi-card {
+    width: 320px; flex-shrink:0;
+    background: white;
+    border-radius: var(--radius);
+    padding: 34px;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(248,200,220,0.3);
+  }
+  .testi-stars {
+    color: var(--gold); font-size: 0.9rem; margin-bottom: 16px; letter-spacing: 3px;
+  }
+  .testi-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; font-style: italic;
+    line-height: 1.7;
+    color: var(--text-dark);
+    margin-bottom: 22px;
+  }
+  .testi-author {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .testi-avatar {
+    width: 46px; height:46px; border-radius:50%;
+    object-fit: cover;
+    border: 2px solid var(--blush);
+  }
+  .testi-name {
+    font-weight: 500; font-size: 0.9rem; color: var(--text-dark);
+  }
+  .testi-role {
+    font-size: 0.75rem; color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  /* INSTAGRAM FEED */
+  #instagram { background: var(--white); padding-bottom: 0; }
+  .insta-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    margin-top: 40px;
+  }
+  .insta-item {
+    aspect-ratio: 1;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+  }
+  .insta-item img {
+    width:100%; height:100%; object-fit:cover;
+    transition: transform 0.5s;
+  }
+  .insta-item:hover img { transform: scale(1.08); }
+  .insta-item-overlay {
+    position:absolute; inset:0;
+    background: rgba(248,160,192,0.6);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; transition:opacity 0.3s;
+  }
+  .insta-item:hover .insta-item-overlay { opacity:1; }
+  .insta-item-overlay span { color:white; font-size:1.5rem; }
+
+  /* CONTACT */
+  #contact {
+    background: var(--white);
+    position: relative; overflow:hidden;
+  }
+  #contact::before {
+    content: '';
+    position: absolute; top:0; left:0; right:0; height:4px;
+    background: linear-gradient(90deg, var(--blush), var(--gold), var(--blush));
+  }
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: clamp(40px, 8vw, 80px);
+    align-items: start;
+  }
+  .contact-info { opacity: 0; }
+  .contact-item {
+    display: flex; align-items: flex-start; gap: 16px;
+    margin-bottom: 28px;
+  }
+  .contact-icon {
+    width: 44px; height:44px; border-radius: var(--radius-sm);
+    background: var(--blush-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink:0;
+  }
+  .contact-label {
+    font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--text-light); margin-bottom: 4px;
+  }
+  .contact-value {
+    font-size: 0.92rem; color: var(--text-dark);
+  }
+  .contact-form { opacity: 0; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { margin-bottom: 20px; }
+  .form-group label {
+    display: block;
+    font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--text-mid); margin-bottom: 8px;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 14px 18px;
+    border: 1px solid rgba(248,200,220,0.5);
+    border-radius: var(--radius-sm);
+    background: var(--blush-light);
+    color: var(--text-dark);
+    font-family: 'Jost', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 300;
+    transition: all 0.3s;
+    outline: none;
+    appearance: none;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--blush-deep);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(248,163,192,0.15);
+  }
+  .form-group textarea { height: 110px; resize: none; }
+  .btn-submit {
+    width: 100%;
+    padding: 17px;
+    background: linear-gradient(135deg, var(--blush-deep), var(--gold));
+    color: white; border: none;
+    border-radius: 50px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.82rem; letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 6px 30px rgba(201,169,110,0.35);
+  }
+  .btn-submit:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(201,169,110,0.45); }
+  .wa-btn {
+    display: flex; align-items: center; gap: 12px;
+    background: #25D366;
+    color: white;
+    padding: 15px 24px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-size: 0.85rem; font-weight: 500;
+    margin-top: 16px;
+    transition: all 0.3s;
+    width: fit-content;
+    box-shadow: 0 4px 20px rgba(37,211,102,0.3);
+  }
+  .wa-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(37,211,102,0.4); }
+  .wa-btn svg { width:22px; height:22px; fill:white; }
+
+  /* FOOTER */
+  footer {
+    background: var(--text-dark);
+    padding: 50px 5%;
+    text-align: center;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; font-weight: 300;
+    color: var(--blush);
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+  .footer-tagline {
+    font-size: 0.8rem; color: rgba(255,255,255,0.4);
+    letter-spacing: 0.15em;
+    margin-bottom: 30px;
+  }
+  .footer-links {
+    display: flex; gap: 30px; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+  .footer-links a {
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--blush); }
+  .footer-copy {
+    font-size: 0.72rem; color: rgba(255,255,255,0.25);
+    letter-spacing: 0.05em;
+  }
+
+  /* FLOATING ELEMENTS */
+  #wa-float {
+    position: fixed; bottom: 90px; right: 24px;
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: #25D366;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+    z-index: 500;
+    transition: transform 0.3s;
+    text-decoration: none;
+  }
+  #wa-float:hover { transform: scale(1.1); }
+  #wa-float svg { width:28px; height:28px; fill:white; }
+
+  #back-top {
+    position: fixed; bottom: 24px; right: 24px;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: var(--blush-deep);
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 1.2rem;
+    box-shadow: var(--shadow-soft);
+    z-index: 500;
+    opacity: 0; transform: translateY(20px);
+    transition: all 0.3s;
+  }
+  #back-top.show { opacity: 1; transform: translateY(0); }
+  #back-top:hover { background: var(--text-dark); }
+
+  /* MODAL */
+  .modal {
+    display: none; position: fixed; inset:0;
+    background: rgba(40,20,30,0.8);
+    z-index: 2000; backdrop-filter: blur(10px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal.open { display: flex; }
+  .modal-content {
+    background: white; border-radius: var(--radius);
+    padding: 20px; max-width: 700px; width: 100%;
+    position: relative;
+    animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn { from{transform:scale(0.9);opacity:0} to{transform:scale(1);opacity:1} }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    width:32px; height:32px;
+    background: var(--blush-light); border:none; border-radius:50%;
+    cursor: pointer; font-size: 1rem; color: var(--text-dark);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-img {
+    width:100%; border-radius: var(--radius-sm);
+    max-height: 70vh; object-fit: contain;
+  }
+
+  /* SUCCESS TOAST */
+  #toast {
+    position: fixed; bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--text-dark);
+    color: white;
+    padding: 14px 28px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    z-index: 9999;
+    transition: transform 0.4s;
+    white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .about-grid, .contact-grid { grid-template-columns: 1fr; }
+    .about-img-wrap { order: -1; }
+    .form-row { grid-template-columns: 1fr; }
+    .insta-grid { grid-template-columns: repeat(3,1fr); }
+  }
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .hero-title { font-size: 2.8rem; }
+    .services-grid { grid-template-columns: 1fr; }
+    .gallery-grid { grid-template-columns: 1fr; }
+    .insta-grid { grid-template-columns: repeat(2,1fr); }
+    .about-stats { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 400px) {
+    .hero-btns { flex-direction: column; align-items: center; }
+    .btn-primary, .btn-outline { width: 100%; text-align: center; }
+    .insta-grid { grid-template-columns: repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div id="progress-bar"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">Lumière</div>
+  <div class="loader-line"></div>
+  <div class="loader-dots"><span></span><span></span><span></span></div>
+</div>
+
+<!-- SPARKLES -->
+<div class="sparkle-container" id="sparkles"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Lumière</a>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#hero" onclick="closeMobileMenu()">Home</a>
+  <a href="#services" onclick="closeMobileMenu()">Services</a>
+  <a href="#gallery" onclick="closeMobileMenu()">Gallery</a>
+  <a href="#about" onclick="closeMobileMenu()">About</a>
+  <a href="#contact" onclick="closeMobileMenu()">Contact</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-badge">✦ Lagos, Nigeria's Premier Glam Artist ✦</div>
+    <h1 class="hero-title">Enhancing Your<br><em>Natural Beauty</em></h1>
+    <p class="hero-sub">Professional Makeup Artist for Weddings, Events & Glam Sessions</p>
+    <div class="hero-btns">
+      <a href="#contact" class="btn-primary">Book Appointment</a>
+      <a href="#gallery" class="btn-outline">View Gallery</a>
+    </div>
+  </div>
+  <div class="hero-scroll" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">
+    Scroll
+    <div class="hero-scroll-line"></div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-header">
+    <div class="section-tag">✦ What I Offer</div>
+    <h2 class="section-title">Glam Services<br>Tailored for <em>You</em></h2>
+    <div class="gold-line"></div>
+    <p class="section-sub">Every face tells a story. Let me help you tell yours beautifully.</p>
+  </div>
+  <div class="services-grid" id="servicesGrid">
+    <div class="service-card">
+      <div class="service-icon">💍</div>
+      <div class="service-name">Bridal Glam</div>
+      <p class="service-desc">Your wedding day deserves nothing less than perfection. Flawless, long-lasting makeup that photographs beautifully from morning to midnight.</p>
+      <div class="service-price">From ₦85,000</div>
+      <a href="#contact" class="btn-card"><span>Book Now</span></a>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🎂</div>
+      <div class="service-name">Birthday Glam</div>
+      <p class="service-desc">Turn heads at your celebration. Vibrant, glamorous looks crafted around your vision — from soft glam to bold statement makeup.</p>
+      <div class="service-price">From ₦35,000</div>
+      <a href="#contact" class="btn-card"><span>Book Now</span></a>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">📸</div>
+      <div class="service-name">Photoshoot Makeup</div>
+      <p class="service-desc">Camera-ready looks designed for studio photography, content creation, and Instagram-worthy results every time.</p>
+      <div class="service-price">From ₦45,000</div>
+      <a href="#contact" class="btn-card"><span>Book Now</span></a>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">✨</div>
+      <div class="service-name">Event & Gala Glam</div>
+      <p class="service-desc">Elegant, sophisticated looks for corporate events, galas, award nights, and any occasion where you need to show up flawlessly.</p>
+      <div class="service-price">From ₦40,000</div>
+      <a href="#contact" class="btn-card"><span>Book Now</span></a>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🎭</div>
+      <div class="service-name">Editorial Makeup</div>
+      <p class="service-desc">High fashion, avant-garde, and creative concepts brought to life. Perfect for magazines, lookbooks, and creative projects.</p>
+      <div class="service-price">From ₦60,000</div>
+      <a href="#contact" class="btn-card"><span>Book Now</span></a>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">👑</div>
+      <div class="service-name">VIP Package</div>
+      <p class="service-desc">All-day glam for bride + bridal party. Includes trial session, on-site touch-ups, and premium luxury products only.</p>
+      <div class="service-price">From ₦250,000</div>
+      <a href="#contact" class="btn-card"><span>Book Now</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="section-header">
+    <div class="section-tag">✦ Portfolio</div>
+    <h2 class="section-title">Before & After<br><em>Transformations</em></h2>
+    <div class="gold-line"></div>
+    <p class="section-sub">Slide to reveal the transformation. Every look is a work of art.</p>
+  </div>
+  <div class="gallery-grid" id="galleryGrid">
+
+    <!-- Compare Item 1 -->
+    <div class="gallery-item">
+      <div class="compare-container" data-compare>
+        <div class="compare-after">
+          <img src="https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=600&q=80" alt="After">
+        </div>
+        <div class="compare-before">
+          <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=600&q=80" alt="Before">
+        </div>
+        <div class="compare-handle">
+          <div class="compare-handle-line"></div>
+          <div class="compare-handle-btn">⟺</div>
+        </div>
+        <div class="compare-labels">
+          <span>Before</span>
+          <span>After</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Plain Gallery Items -->
+    <div class="gallery-item" onclick="openModal(this)">
+      <img src="https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=600&q=80" alt="Bridal Look">
+      <div class="gallery-overlay">
+        <div class="gallery-label">Bridal</div>
+        <div class="gallery-title-overlay">Ethereal Bridal Glam</div>
+      </div>
+    </div>
+
+    <!-- Compare Item 2 -->
+    <div class="gallery-item">
+      <div class="compare-container" data-compare>
+        <div class="compare-after">
+          <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=600&q=80" alt="After">
+        </div>
+        <div class="compare-before">
+          <img src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=600&q=80" alt="Before">
+        </div>
+        <div class="compare-handle">
+          <div class="compare-handle-line"></div>
+          <div class="compare-handle-btn">⟺</div>
+        </div>
+        <div class="compare-labels">
+          <span>Before</span>
+          <span>After</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-item" onclick="openModal(this)">
+      <img src="https://images.unsplash.com/photo-1571782742595-2d5f2f7f3a1e?w=600&q=80" alt="Glam Look">
+      <div class="gallery-overlay">
+        <div class="gallery-label">Editorial</div>
+        <div class="gallery-title-overlay">Smoky Gold Editorial</div>
+      </div>
+    </div>
+
+    <!-- Compare Item 3 -->
+    <div class="gallery-item">
+      <div class="compare-container" data-compare>
+        <div class="compare-after">
+          <img src="https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=600&q=80" alt="After">
+        </div>
+        <div class="compare-before">
+          <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600&q=80" alt="Before">
+        </div>
+        <div class="compare-handle">
+          <div class="compare-handle-line"></div>
+          <div class="compare-handle-btn">⟺</div>
+        </div>
+        <div class="compare-labels">
+          <span>Before</span>
+          <span>After</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-item" onclick="openModal(this)">
+      <img src="https://images.unsplash.com/photo-1523264939339-c89f9dadde2e?w=600&q=80" alt="Event Glam">
+      <div class="gallery-overlay">
+        <div class="gallery-label">Event</div>
+        <div class="gallery-title-overlay">Classic Red Carpet</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-img-wrap" id="aboutImg">
+      <div class="about-img-accent"></div>
+      <div class="about-img-accent2"></div>
+      <img class="about-img" src="https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?w=800&q=80" alt="Makeup Artist">
+      <div class="about-badge">
+        <div class="about-badge-num">500+</div>
+        <div class="about-badge-text">Happy Clients</div>
+      </div>
+    </div>
+    <div class="about-text" id="aboutText">
+      <div class="section-tag">✦ Meet the Artist</div>
+      <h2 class="section-title">Your <em>Glam</em><br>Expert</h2>
+      <div class="gold-line"></div>
+      <div class="about-stats">
+        <div class="about-stat">
+          <div class="about-stat-num">8+</div>
+          <div class="about-stat-label">Years Experience</div>
+        </div>
+        <div class="about-stat">
+          <div class="about-stat-num">500+</div>
+          <div class="about-stat-label">Brides Served</div>
+        </div>
+        <div class="about-stat">
+          <div class="about-stat-num">12</div>
+          <div class="about-stat-label">Certifications</div>
+        </div>
+        <div class="about-stat">
+          <div class="about-stat-num">4.9★</div>
+          <div class="about-stat-label">Average Rating</div>
+        </div>
+      </div>
+      <p class="about-body">Hello, I'm <strong>Adaeze Lumière</strong> — a certified professional makeup artist with over 8 years of experience transforming faces and building confidence. Born with a passion for artistry and trained under some of the industry's finest, I've dedicated my career to making every client feel like the most beautiful version of themselves.</p>
+      <p class="about-body">From intimate bridal sessions to high-fashion editorials, my philosophy is simple: enhance what nature gave you. I use only premium, skin-friendly products and customize every look to your unique features, skin tone, and personality.</p>
+      <div class="signature">Adaeze Lumière</div>
+      <a href="#contact" class="btn-primary" style="margin-top:28px; display:inline-block;">Work With Me</a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-header" style="text-align:center; max-width:600px; margin:0 auto;">
+    <div class="section-tag">✦ Client Love</div>
+    <h2 class="section-title">What My Clients<br><em>Say About Me</em></h2>
+    <div class="gold-line" style="margin:20px auto;"></div>
+  </div>
+  <div class="testimonials-track-wrap">
+    <div class="testimonials-track" id="testiTrack">
+      <!-- Original set -->
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Adaeze transformed me into the most beautiful bride I could ever imagine. Every guest was complimenting my makeup all day. Worth every penny!"</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=100&q=80" alt="Chioma">
+          <div>
+            <div class="testi-name">Chioma Obi</div>
+            <div class="testi-role">Bride — December 2024</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"I booked her for my birthday shoot and the pictures came out absolutely stunning. She understood my vision immediately and executed it perfectly!"</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=100&q=80" alt="Temi">
+          <div>
+            <div class="testi-name">Temi Adeyemi</div>
+            <div class="testi-role">Birthday Client</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"As a content creator, I need my makeup to look perfect on camera. Adaeze always delivers! She's my go-to for all my shoots. Highly, highly recommend."</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80" alt="Funmi">
+          <div>
+            <div class="testi-name">Funmilayo S.</div>
+            <div class="testi-role">Content Creator & Influencer</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"I've had makeup done by many artists but none compare to Adaeze. She's meticulous, professional, and her products last the entire event. A true gem!"</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=100&q=80" alt="Amaka">
+          <div>
+            <div class="testi-name">Amaka Nwosu</div>
+            <div class="testi-role">Gala Client</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"From the moment I sat in her chair, I knew I was in good hands. My natural features were enhanced beautifully. I felt like a whole new woman!"</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=100&q=80" alt="Kemi">
+          <div>
+            <div class="testi-name">Kemi Balogun</div>
+            <div class="testi-role">Wedding Guest</div>
+          </div>
+        </div>
+      </div>
+      <!-- Duplicate set for seamless loop -->
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Adaeze transformed me into the most beautiful bride I could ever imagine. Every guest was complimenting my makeup all day. Worth every penny!"</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=100&q=80" alt="Chioma">
+          <div>
+            <div class="testi-name">Chioma Obi</div>
+            <div class="testi-role">Bride — December 2024</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"I booked her for my birthday shoot and the pictures came out absolutely stunning. She understood my vision immediately and executed it perfectly!"</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=100&q=80" alt="Temi">
+          <div>
+            <div class="testi-name">Temi Adeyemi</div>
+            <div class="testi-role">Birthday Client</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"As a content creator, I need my makeup to look perfect on camera. Adaeze always delivers! She's my go-to for all my shoots. Highly, highly recommend."</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80" alt="Funmi">
+          <div>
+            <div class="testi-name">Funmilayo S.</div>
+            <div class="testi-role">Content Creator & Influencer</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"I've had makeup done by many artists but none compare to Adaeze. She's meticulous, professional, and her products last the entire event. A true gem!"</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=100&q=80" alt="Amaka">
+          <div>
+            <div class="testi-name">Amaka Nwosu</div>
+            <div class="testi-role">Gala Client</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"From the moment I sat in her chair, I knew I was in good hands. My natural features were enhanced beautifully. I felt like a whole new woman!"</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=100&q=80" alt="Kemi">
+          <div>
+            <div class="testi-name">Kemi Balogun</div>
+            <div class="testi-role">Wedding Guest</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTAGRAM FEED -->
+<section id="instagram" style="padding-bottom:0;">
+  <div class="section-header" style="text-align:center; max-width:600px; margin:0 auto;">
+    <div class="section-tag">✦ Follow the Journey</div>
+    <h2 class="section-title">Instagram <em>Moments</em></h2>
+    <div class="gold-line" style="margin:20px auto;"></div>
+    <p class="section-sub" style="margin:0 auto; text-align:center;">Follow <strong>@lumiere.glam</strong> for daily beauty inspiration</p>
+  </div>
+  <div class="insta-grid" style="margin-top:40px;">
+    <div class="insta-item">
+      <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=400&q=80" alt="">
+      <div class="insta-item-overlay"><span>♡</span></div>
+    </div>
+    <div class="insta-item">
+      <img src="https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=400&q=80" alt="">
+      <div class="insta-item-overlay"><span>♡</span></div>
+    </div>
+    <div class="insta-item">
+      <img src="https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=400&q=80" alt="">
+      <div class="insta-item-overlay"><span>♡</span></div>
+    </div>
+    <div class="insta-item">
+      <img src="https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?w=400&q=80" alt="">
+      <div class="insta-item-overlay"><span>♡</span></div>
+    </div>
+    <div class="insta-item">
+      <img src="https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=400&q=80" alt="">
+      <div class="insta-item-overlay"><span>♡</span></div>
+    </div>
+    <div class="insta-item">
+      <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=400&q=80" alt="">
+      <div class="insta-item-overlay"><span>♡</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header">
+    <div class="section-tag">✦ Get in Touch</div>
+    <h2 class="section-title">Book Your<br><em>Glam Session</em></h2>
+    <div class="gold-line"></div>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-info" id="contactInfo">
+      <p style="font-size:0.95rem;color:var(--text-mid);line-height:1.8;margin-bottom:36px;font-weight:300;">
+        Ready to look and feel your absolute best? I'd love to bring your beauty vision to life. Fill the form or reach me directly via WhatsApp for a faster response.
+      </p>
+      <div class="contact-item">
+        <div class="contact-icon">📱</div>
+        <div>
+          <div class="contact-label">Phone / WhatsApp</div>
+          <div class="contact-value">+234 803 456 7890</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📧</div>
+        <div>
+          <div class="contact-label">Email</div>
+          <div class="contact-value">hello@lumierebeauty.com</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-label">Location</div>
+          <div class="contact-value">Lagos, Nigeria — Mobile service available</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📸</div>
+        <div>
+          <div class="contact-label">Instagram</div>
+          <div class="contact-value">@lumiere.glam</div>
+        </div>
+      </div>
+      <a href="https://wa.me/2348034567890" class="wa-btn" target="_blank">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Chat on WhatsApp
+      </a>
+    </div>
+    <div class="contact-form" id="contactForm">
+      <form onsubmit="handleSubmit(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" placeholder="e.g. Amaka Johnson" required>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" placeholder="you@email.com" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Preferred Date</label>
+            <input type="date" required>
+          </div>
+          <div class="form-group">
+            <label>Service</label>
+            <select required>
+              <option value="">Select a service...</option>
+              <option>Bridal Glam</option>
+              <option>Birthday Glam</option>
+              <option>Photoshoot Makeup</option>
+              <option>Event & Gala Glam</option>
+              <option>Editorial Makeup</option>
+              <option>VIP Package</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Tell me your vision</label>
+          <textarea placeholder="Describe your desired look, event details, or any questions..."></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Book Your Glam Session ✦</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Lumière Beauty</div>
+  <div class="footer-tagline">✦ Enhancing Natural Beauty, One Face at a Time ✦</div>
+  <div class="footer-links">
+    <a href="#hero">Home</a>
+    <a href="#services">Services</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="footer-copy">© 2025 Lumière Beauty. All rights reserved. Made with ♡</div>
+</footer>
+
+<!-- FLOATING WHATSAPP -->
+<a id="wa-float" href="https://wa.me/2348034567890" target="_blank" title="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<!-- BACK TO TOP -->
+<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- MODAL -->
+<div class="modal" id="modal" onclick="closeModal(event)">
+  <div class="modal-content">
+    <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">✕</button>
+    <img class="modal-img" id="modalImg" src="" alt="">
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">✦ Your booking request has been sent! I'll be in touch soon.</div>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// LOADER
+window.addEventListener('load', () => {
+  const loader = document.getElementById('loader');
+  const logo = loader.querySelector('.loader-logo');
+  gsap.to(logo, { opacity:1, y:0, duration:0.8 });
+  setTimeout(() => {
+    gsap.to(loader, {
+      opacity:0, duration:0.8, delay:0.8,
+      onComplete: () => { loader.style.display='none'; initAnimations(); }
+    });
+  }, 1500);
+});
+
+// SPARKLES
+function createSparkles() {
+  const container = document.getElementById('sparkles');
+  for (let i=0; i<25; i++) {
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    s.style.cssText = `
+      left: ${Math.random()*100}%;
+      animation-delay: ${Math.random()*8}s;
+      animation-duration: ${6+Math.random()*8}s;
+      width: ${2+Math.random()*4}px;
+      height: ${2+Math.random()*4}px;
+      opacity: 0;
+    `;
+    container.appendChild(s);
+  }
+}
+createSparkles();
+
+// HERO ANIMATIONS
+function initAnimations() {
+  gsap.to('.hero-badge', { opacity:1, y:0, from:{y:30}, duration:0.8, delay:0.2 });
+  gsap.to('.hero-title', { opacity:1, y:0, from:{y:50}, duration:1, delay:0.4 });
+  gsap.to('.hero-sub', { opacity:1, y:0, from:{y:30}, duration:0.8, delay:0.7 });
+  gsap.to('.hero-btns', { opacity:1, scale:1, from:{scale:0.9}, duration:0.8, delay:1 });
+
+  // Services cards
+  gsap.utils.toArray('.service-card').forEach((card, i) => {
+    gsap.to(card, {
+      opacity:1, y:0,
+      scrollTrigger: { trigger:card, start:'top 85%' },
+      duration:0.6, delay:i*0.1,
+      from:{y:40}
+    });
+  });
+
+  // Gallery items
+  gsap.utils.toArray('.gallery-item').forEach((item, i) => {
+    gsap.to(item, {
+      opacity:1, y:0,
+      scrollTrigger: { trigger:item, start:'top 88%' },
+      duration:0.5, delay:i*0.08,
+      from:{y:30}
+    });
+  });
+
+  // About
+  gsap.to('#aboutImg', {
+    opacity:1, x:0,
+    scrollTrigger: { trigger:'#about', start:'top 70%' },
+    duration:0.9, from:{x:-60}
+  });
+  gsap.to('#aboutText', {
+    opacity:1, x:0,
+    scrollTrigger: { trigger:'#about', start:'top 70%' },
+    duration:0.9, delay:0.2, from:{x:60}
+  });
+
+  // Contact
+  gsap.to('#contactInfo', {
+    opacity:1, x:0,
+    scrollTrigger: { trigger:'#contact', start:'top 75%' },
+    duration:0.8, from:{x:-40}
+  });
+  gsap.to('#contactForm', {
+    opacity:1, x:0,
+    scrollTrigger: { trigger:'#contact', start:'top 75%' },
+    duration:0.8, delay:0.2, from:{x:40}
+  });
+}
+
+// SCROLL BEHAVIORS
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  const backTop = document.getElementById('back-top');
+  const bar = document.getElementById('progress-bar');
+  const scrollPct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+  backTop.classList.toggle('show', window.scrollY > 400);
+  bar.style.width = scrollPct + '%';
+});
+
+// MOBILE MENU
+function toggleMenu() {
+  const h = document.getElementById('hamburger');
+  const m = document.getElementById('mobileMenu');
+  h.classList.toggle('open');
+  m.classList.toggle('open');
+}
+function closeMobileMenu() {
+  document.getElementById('hamburger').classList.remove('open');
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+// COMPARE SLIDERS
+document.querySelectorAll('[data-compare]').forEach(container => {
+  const before = container.querySelector('.compare-before');
+  const handle = container.querySelector('.compare-handle');
+  let isDragging = false;
+
+  function updatePosition(clientX) {
+    const rect = container.getBoundingClientRect();
+    let pct = (clientX - rect.left) / rect.width;
+    pct = Math.min(Math.max(pct, 0.02), 0.98);
+    before.style.clipPath = `inset(0 ${(1-pct)*100}% 0 0)`;
+    handle.style.left = (pct*100) + '%';
+  }
+
+  const startDrag = (e) => {
+    isDragging = true;
+    e.preventDefault();
+  };
+  const doMove = (e) => {
+    if (!isDragging) return;
+    const x = e.touches ? e.touches[0].clientX : e.clientX;
+    updatePosition(x);
+  };
+  const stopDrag = () => isDragging = false;
+
+  handle.addEventListener('mousedown', startDrag);
+  handle.addEventListener('touchstart', startDrag, {passive:false});
+  document.addEventListener('mousemove', doMove);
+  document.addEventListener('touchmove', doMove, {passive:false});
+  document.addEventListener('mouseup', stopDrag);
+  document.addEventListener('touchend', stopDrag);
+  container.addEventListener('click', (e) => updatePosition(e.clientX));
+});
+
+// MODAL
+function openModal(el) {
+  const img = el.querySelector('img');
+  if (!img) return;
+  document.getElementById('modalImg').src = img.src;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) {
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+
+// FORM
+function handleSubmit(e) {
+  e.preventDefault();
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 4000);
+  e.target.reset();
+}
+</script>
+</body>
+</html>
